@@ -19,6 +19,14 @@ fi
 
 DEPLOY_DIR="${FORGE_DEPLOY_DIR:-/opt/forge-deploy}"
 TAG="${1:-}"
+if [[ -n "$TAG" && "$TAG" == -* ]]; then
+  # Leading flag (e.g. --allow-destructive), not a tag — forward it instead.
+  set -- "" "$@"
+  TAG=""
+elif [[ -n "$TAG" && ! "$TAG" =~ ^(main-[a-f0-9]{7}|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)$ ]]; then
+  echo "Not a valid release tag: $TAG (expected X.Y.Z, X.Y.Z-suffix, or main-<7-hex>)" >&2
+  exit 1
+fi
 shift $(( $# > 0 ? 1 : 0 ))
 EXTRA_ARGS=("$@")   # forwarded to the deploy CLI (e.g. --allow-destructive)
 
